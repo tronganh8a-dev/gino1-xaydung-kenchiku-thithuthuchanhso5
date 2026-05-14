@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Đề 5 – Luyện thi tiếng Nhật</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; background: #eaf4fb; color: #222; padding: 16px; }
+  h1 { text-align: center; color: #1a6fa8; font-size: 1.3rem; margin-bottom: 4px; }
+  .meta { text-align: center; color: #555; font-size: 0.85rem; margin-bottom: 16px; }
+  #timer { font-size: 1.1rem; font-weight: bold; color: #c0392b; }
+
+  .card { background: #fff; border-radius: 8px; padding: 14px 16px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  .q-num { font-size: 0.75rem; color: #888; margin-bottom: 4px; }
+  .q-text { font-size: 1rem; line-height: 1.6; margin-bottom: 10px; }
+  .ruby-wrap ruby { font-size: 1rem; }
+  ruby rt { font-size: 0.6em; color: #1a6fa8; }
+
+  .options label { display: block; padding: 7px 10px; border-radius: 6px; cursor: pointer; margin-bottom: 5px; border: 1px solid #cde; background: #f4faff; transition: background 0.15s; font-size: 0.95rem; }
+  .options label:hover { background: #d6eeff; }
+  .options input[type=radio] { margin-right: 6px; }
+
+  .options label.correct { background: #d4edda; border-color: #82c896; }
+  .options label.wrong { background: #f8d7da; border-color: #e8a0a5; }
+
+  .explain { display: none; margin-top: 10px; padding: 10px 12px; border-left: 3px solid #1a6fa8; background: #f0f8ff; border-radius: 0 6px 6px 0; font-size: 0.88rem; line-height: 1.6; }
+  .explain .vi { color: #155a8a; }
+  .explain .jp { color: #2e7d32; margin-top: 4px; }
+  .explain .vocab { color: #666; font-size: 0.82rem; margin-top: 4px; border-top: 1px dashed #bcd; padding-top: 4px; }
+
+  .btn { display: block; width: 100%; max-width: 320px; margin: 16px auto; padding: 12px; font-size: 1rem; background: #1a6fa8; color: #fff; border: none; border-radius: 8px; cursor: pointer; }
+  .btn:hover { background: #1558860; }
+
+  #result { text-align: center; font-size: 1.1rem; font-weight: bold; color: #1a6fa8; margin-top: 12px; }
+  .answered { opacity: 0.8; pointer-events: none; }
+</style>
+</head>
+<body>
+<h1>📋 Đề 5 – Dụng cụ & Thiết bị thi công</h1>
+<div class="meta">20 câu &nbsp;|&nbsp; Thời gian: <span id="timer">40:00</span></div>
+
+<div id="quiz"></div>
+<button class="btn" onclick="submitAll()">✅ Xem đáp án &amp; Giải thích</button>
+<div id="result"></div>
+
+<script>
+const questions = [
+  {
+    num: "第81問",
+    text: "杭(くい)を打(う)ち込(こ)むときなどに使(つか)われる、大型(おおがた)の木(き)のハンマーはどれか。",
+    options: ["木(き)づち","金(かな)づち","かけや","ゴムハンマー"],
+    answer: 2,
+    vi: "C「かけや」là búa gỗ lớn dùng để đóng cọc (杭) hoặc làm khung gỗ trong xây dựng.",
+    jp: "「かけや」は、杭を打ち込んだり木組みをするときに使う大型の木製ハンマーです。",
+    vocab: "杭(くい): cọc | 打ち込む(うちこむ): đóng vào | 大型(おおがた): cỡ lớn"
+  },
+  {
+    num: "第82問",
+    text: "叩(たた)く部分(ぶぶん)が金属(きんぞく)でできているハンマーは、次(つぎ)のうちどれか。",
+    options: ["木(き)づち","ゴムハンマー","かけや","金(かな)づち"],
+    answer: 3,
+    vi: "D「金づち(かなづち)」là búa có đầu bằng kim loại, lực mạnh hơn các loại búa khác.",
+    jp: "「金づち」は叩く部分が金属製で、釘を打つなど強い力が必要な作業に使います。",
+    vocab: "叩く(たたく): đập/gõ | 金属(きんぞく): kim loại | 釘(くぎ): đinh"
+  },
+  {
+    num: "第83問",
+    text: "金属(きんぞく)や木材(もくざい)の表面(ひょうめん)を研磨(けんま)するための道具(どうぐ)で、「目(め)」の粗(あら)さで種類(しゅるい)が分(わ)かれ、番号(ばんごう)がついているものはどれか。",
+    options: ["ワイヤーブラシ","サンドペーパー","やすり","砥石(といし)"],
+    answer: 1,
+    vi: "B「サンドペーパー」là giấy nhám. Số hiệu (番号) càng lớn thì độ nhám càng mịn.",
+    jp: "サンドペーパーは番号で粗さが分かれており、数字が大きいほど目が細かくなります。",
+    vocab: "研磨(けんま): mài/đánh bóng | 表面(ひょうめん): bề mặt | 粗さ(あらさ): độ nhám"
+  },
+  {
+    num: "第84問",
+    text: "金属(きんぞく)のサビ落(お)としや塗装(とそう)はがしに使(つか)われる、堅(かた)い金属製(きんぞくせい)のブラシはどれか。",
+    options: ["やすり","サンドペーパー","ワイヤーブラシ","砥石(といし)"],
+    answer: 2,
+    vi: "C「ワイヤーブラシ」là bàn chải dây kim loại, dùng để đánh gỉ và làm sạch bề mặt sơn.",
+    jp: "ワイヤーブラシは金属製の硬いブラシで、サビや古い塗装を落とすのに使います。",
+    vocab: "サビ落とし(さびおとし): làm sạch gỉ | 塗装(とそう): sơn | はがし: bóc/lột"
+  },
+  {
+    num: "第85問",
+    text: "金属(きんぞく)や岩(いわ)などを削(けず)ったり、刃物(はもの)を研(と)いだりするために使(つか)われる道具(どうぐ)はどれか。",
+    options: ["やすり","砥石(といし)","サンドペーパー","ワイヤーブラシ"],
+    answer: 1,
+    vi: "B「砥石(といし)」là đá mài, dùng để mài lưỡi dao (刃物) hoặc mài kim loại và đá.",
+    jp: "砥石は刃物を研いだり、硬い金属を削る際に使われる石製の道具です。",
+    vocab: "刃物(はもの): lưỡi dao/vật sắc | 研ぐ(とぐ): mài | 削る(けずる): đẽo/cạo"
+  },
+  {
+    num: "第86問",
+    text: "金属(きんぞく)や木材(もくざい)の表面(ひょうめん)を手(て)で削(けず)るために使(つか)う道具(どうぐ)で、「金属用(きんぞくよう)」や「木工用(もっこうよう)」などの種類(しゅるい)があるものはどれか。",
+    options: ["砥石(といし)","やすり","ワイヤーブラシ","サンドペーパー"],
+    answer: 1,
+    vi: "B「やすり」là giũa, có nhiều loại: loại dùng cho kim loại (金属用), loại dùng cho gỗ (木工用).",
+    jp: "やすりは手で表面を削るための道具で、金属用・木工用など用途に合わせた種類があります。",
+    vocab: "木工用(もっこうよう): dùng cho mộc | 金属用(きんぞくよう): dùng cho kim loại"
+  },
+  {
+    num: "第87問",
+    text: "ボルトやナットの大(おお)きさに合(あ)わせて、あごの幅(はば)を調整(ちょうせい)できるレンチはどれか。",
+    options: ["ボックスレンチ","モンキーレンチ","六角(ろっかく)レンチ","ドライバー"],
+    answer: 1,
+    vi: "B「モンキーレンチ」là mỏ lết (cờ lê miệng hở), có thể điều chỉnh độ rộng để vặn nhiều cỡ ốc.",
+    jp: "モンキーレンチはあごの幅を自由に調整できるため、様々なサイズのボルト・ナットに対応できます。",
+    vocab: "あごの幅(はば): độ rộng hàm | 調整(ちょうせい): điều chỉnh | ナット: đai ốc"
+  },
+  {
+    num: "第88問",
+    text: "ネジを回(まわ)すために使(つか)う工具(こうぐ)で、プラスやマイナスがあるものはどれか。",
+    options: ["六角(ろっかく)レンチ","ドライバー","モンキーレンチ","ソケットレンチ"],
+    answer: 1,
+    vi: "B「ドライバー」là tua vít, có đầu chữ + (プラス) và đầu chữ - (マイナス).",
+    jp: "ドライバーにはプラスドライバーとマイナスドライバーがあり、ネジの頭の形に合わせて使います。",
+    vocab: "プラス(+): dấu cộng/chữ thập | マイナス(-): dấu trừ/rãnh thẳng | 工具(こうぐ): dụng cụ"
+  },
+  {
+    num: "第89問",
+    text: "「六角穴付(ろっかくあなつ)きボルト」を回(まわ)すときに使(つか)う工具(こうぐ)はどれか。",
+    options: ["六角(ろっかく)レンチ","ドライバー","釘(くぎ)","モンキーレンチ"],
+    answer: 0,
+    vi: "A「六角レンチ(ろっかくレンチ)」là lục giác (chìa lục giác), dùng để siết ốc có lỗ hình lục giác.",
+    jp: "六角レンチ（アーレンキー）は六角穴付きボルトを締めたり緩めたりするときに使います。",
+    vocab: "六角穴付きボルト(ろっかくあなつきボルト): ốc lục giác chìm | 締める(しめる): siết chặt"
+  },
+  {
+    num: "第90問",
+    text: "ドライバーを使(つか)って、部材(ぶざい)にねじ込(こ)んで固定(こてい)するための部品(ぶひん)はどれか。",
+    options: ["釘(くぎ)","ネジ","ワッシャー","ボルト"],
+    answer: 1,
+    vi: "B「ネジ」là vít, được xoáy vào vật liệu bằng tua vít (ドライバー) để cố định.",
+    jp: "ネジはドライバーで回して部材に固定する部品で、釘と違って取り外しも可能です。",
+    vocab: "ねじ込む(ねじこむ): xoáy vào | 固定(こてい): cố định | 部品(ぶひん): linh kiện/bộ phận"
+  },
+  {
+    num: "第91問",
+    text: "手(て)で持(も)って、モルタルや塗料(とりょう)を混(ま)ぜる道具(どうぐ)はどれか。",
+    options: ["ふるい","トロ箱(ばこ)","ハンドミキサー"],
+    answer: 2,
+    vi: "C「ハンドミキサー」là máy trộn cầm tay, dùng để khuấy trộn vữa (モルタル) và sơn (塗料).",
+    jp: "ハンドミキサーは手持ちの電動工具で、モルタルや塗料などを効率よく混ぜることができます。",
+    vocab: "モルタル: vữa xi măng | 塗料(とりょう): sơn | 混ぜる(まぜる): trộn"
+  },
+  {
+    num: "第92問",
+    text: "「トロ箱(ばこ)（トロ舟(ぶね)）」はどのような目的(もくてき)で使(つか)いますか。",
+    options: ["材料(ざいりょう)を混(ま)ぜるための箱(はこ)","コンクリートを運(はこ)ぶ車(くるま)","型枠(かたわく)を固定(こてい)する道具(どうぐ)"],
+    answer: 0,
+    vi: "A「トロ箱/トロ舟」là thùng lớn bằng nhựa dùng để trộn vữa hoặc bê tông.",
+    jp: "トロ箱（トロ舟）は、モルタルやコンクリートを手作業またはハンドミキサーで混ぜるための大型容器です。",
+    vocab: "型枠(かたわく): ván khuôn | 容器(ようき): thùng/hộp chứa | 材料(ざいりょう): vật liệu"
+  },
+  {
+    num: "第93問",
+    text: "材料(ざいりょう)を大(おお)きさで分(わ)けるための道具(どうぐ)はどれか。",
+    options: ["ふるい","スコップ","ドライバー"],
+    answer: 0,
+    vi: "A「ふるい」là cái sàng/rây, dùng để lọc và phân loại vật liệu (cát, đất, sỏi) theo kích cỡ.",
+    jp: "ふるいは網目状の道具で、砂・土・砂利などを目の大きさに合わせて分類するために使います。",
+    vocab: "ふるい: sàng/rây | 砂利(じゃり): sỏi | 分ける(わける): phân chia"
+  },
+  {
+    num: "第94問",
+    text: "１回(かい)ごとにコンクリートの材料(ざいりょう)を混(ま)ぜるタイプのミキサーはどれか。",
+    options: ["バッチミキサ","ハンドミキサ","レベル"],
+    answer: 0,
+    vi: "A「バッチミキサ」là máy trộn định lượng từng mẻ (バッチ), mỗi lần trộn một lượng vật liệu cố định.",
+    jp: "バッチミキサは一定量の材料を1回ごとに投入して混ぜるタイプのコンクリートミキサーです。",
+    vocab: "バッチ: mẻ/lô | 投入(とうにゅう): đưa vào/nạp | 一定量(いっていりょう): lượng cố định"
+  },
+  {
+    num: "第95問",
+    text: "タイヤが１つだけ付(つ)いていて、土(つち)や材料(ざいりょう)を運(はこ)ぶ道具(どうぐ)はどれですか。",
+    options: ["台車(だいしゃ)","一輪車(いちりんしゃ)","フォークリフト"],
+    answer: 1,
+    vi: "B「一輪車(いちりんしゃ)」là xe cút kít (xe rùa) có một bánh, dùng để vận chuyển đất và vật liệu.",
+    jp: "一輪車はタイヤが1つだけの手押し車で、土砂や建材を現場内で運搬するときに使います。",
+    vocab: "一輪車(いちりんしゃ): xe cút kít | 土砂(どしゃ): đất cát | 運搬(うんぱん): vận chuyển"
+  },
+  {
+    num: "第96問",
+    text: "フォークリフトについて正(ただ)しいものはどれか。",
+    options: ["手(て)で押(お)して動(うご)かす","油圧(ゆあつ)でフォークが上下(じょうげ)に動(うご)く","タイヤが1つだけついている"],
+    answer: 1,
+    vi: "B フォークリフト (xe nâng) dùng áp lực dầu (油圧) để nâng/hạ bộ càng (フォーク) lên xuống.",
+    jp: "フォークリフトは油圧システムによってフォーク（爪）を上下に動かし、荷物を持ち上げて運ぶ機械です。",
+    vocab: "油圧(ゆあつ): áp suất dầu | フォーク: càng xe nâng | 荷物(にもつ): hàng hóa"
+  },
+  {
+    num: "第97問",
+    text: "キャスターが４つ付(つ)いていて、物(もの)を載(の)せて運(はこ)ぶ道具(どうぐ)はどれですか。",
+    options: ["そり","台車(だいしゃ)","ころ"],
+    answer: 1,
+    vi: "B「台車(だいしゃ)」là xe đẩy có 4 bánh xe nhỏ (キャスター), dùng để di chuyển hàng hóa nặng.",
+    jp: "台車は4つのキャスター（小型の車輪）が付いており、倉庫や現場で荷物を楽に運べます。",
+    vocab: "キャスター: bánh xe nhỏ | 台車(だいしゃ): xe đẩy sàn | 載せる(のせる): đặt lên"
+  },
+  {
+    num: "第98問",
+    text: "「ころ」とは何(なに)を使(つか)って物(もの)を運(はこ)ぶ方法(ほうほう)ですか。",
+    options: ["フォークで持(も)ち上(あ)げる方法(ほうほう)","台車(だいしゃ)で押(お)す方法(ほうほう)","丸太(まるた)の上(うえ)に乗(の)せて転(ころ)がす方法(ほうほう)"],
+    answer: 2,
+    vi: "C「ころ」là cách đặt vật nặng lên các khúc gỗ tròn (丸太) rồi lăn để di chuyển.",
+    jp: "「ころ」は複数の丸太や金属パイプを敷いて、その上に重い物を乗せて転がして移動させる方法です。",
+    vocab: "丸太(まるた): khúc gỗ tròn | 転がす(ころがす): lăn | 重い(おもい): nặng"
+  },
+  {
+    num: "第99問",
+    text: "【チェーンブロック】は何(なん)の原理(げんり)を利用(りよう)して重(おも)い物(もの)を上(あ)げ下(お)ろししますか。",
+    options: ["水(みず)の圧力(あつりょく)の原理(げんり)","てこや滑車(かっしゃ)の原理(げんり)","電気(でんき)モーターの原理(げんり)"],
+    answer: 1,
+    vi: "B チェーンブロック (pa lăng xích) dùng nguyên lý đòn bẩy (てこ) và ròng rọc (滑車) để nâng/hạ vật.",
+    jp: "チェーンブロックはてこと滑車の原理を組み合わせ、小さな力で重い荷物を持ち上げられる道具です。",
+    vocab: "てこ: đòn bẩy | 滑車(かっしゃ): ròng rọc | チェーンブロック: pa lăng xích"
+  },
+  {
+    num: "第100問",
+    text: "脚立(きゃたつ)を使(つか)うときに、やってはいけないことはどれですか。",
+    options: ["天板(てんいた)の上(うえ)に立(た)つこと","安全(あんぜん)な場所(ばしょ)に置(お)くこと","両手(りょうて)で作業(さぎょう)すること"],
+    answer: 0,
+    vi: "A Không được đứng lên mặt trên cùng (天板) của thang gấp (脚立) vì rất dễ mất thăng bằng và gây tai nạn.",
+    jp: "脚立の天板（最上段）には立ってはいけません。重心が高くなり、転倒事故の危険があります。",
+    vocab: "脚立(きゃたつ): thang gấp/ghế thang | 天板(てんいた): mặt trên cùng | 転倒(てんとう): ngã/đổ"
+  }
+];
+
+let answered = new Array(questions.length).fill(null);
+let timerInterval;
+let seconds = 40 * 60;
+
+function pad(n) { return n < 10 ? '0' + n : n; }
+function startTimer() {
+  timerInterval = setInterval(() => {
+    seconds--;
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    document.getElementById('timer').textContent = pad(m) + ':' + pad(s);
+    if (seconds <= 0) { clearInterval(timerInterval); document.getElementById('timer').textContent = '⏰ Hết giờ!'; }
+  }, 1000);
+}
+
+function buildQuiz() {
+  const container = document.getElementById('quiz');
+  questions.forEach((q, i) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.id = 'q' + i;
+
+    // Parse ruby notation: 漢字(ふりがな) → <ruby>
+    function toRuby(str) {
+      return str.replace(/([^\(（]+)[\(（]([ぁ-んァ-ンー]+)[\)）]/g, '<ruby>$1<rt>$2</rt></ruby>');
+    }
+
+    card.innerHTML = `
+      <div class="q-num">第${i+1}問 / 20問 &nbsp; ${q.num}</div>
+      <div class="q-text ruby-wrap">${toRuby(q.text)}</div>
+      <div class="options" id="opts${i}">
+        ${q.options.map((opt, j) => `
+          <label id="lbl${i}_${j}">
+            <input type="radio" name="q${i}" value="${j}" onchange="selectAnswer(${i},${j})">
+            ${String.fromCharCode(65+j)}. <span class="ruby-wrap">${toRuby(opt)}</span>
+          </label>`).join('')}
+      </div>
+      <div class="explain" id="exp${i}">
+        <div class="vi">🇻🇳 ${q.vi}</div>
+        <div class="jp">🇯🇵 ${q.jp}</div>
+        <div class="vocab">📖 ${q.vocab}</div>
+      </div>`;
+    container.appendChild(card);
+  });
+}
+
+function selectAnswer(qi, val) {
+  answered[qi] = val;
+}
+
+function submitAll() {
+  clearInterval(timerInterval);
+  let score = 0;
+  questions.forEach((q, i) => {
+    const expEl = document.getElementById('exp' + i);
+    expEl.style.display = 'block';
+    const card = document.getElementById('q' + i);
+    card.classList.add('answered');
+    for (let j = 0; j < q.options.length; j++) {
+      const lbl = document.getElementById('lbl' + i + '_' + j);
+      if (j === q.answer) lbl.classList.add('correct');
+      else if (answered[i] === j) lbl.classList.add('wrong');
+    }
+    if (answered[i] === q.answer) score++;
+  });
+  const res = document.getElementById('result');
+  const pct = Math.round(score / questions.length * 100);
+  res.textContent = `🎯 Kết quả: ${score}/${questions.length} câu đúng (${pct}%)`;
+  res.scrollIntoView({ behavior: 'smooth' });
+}
+
+buildQuiz();
+startTimer();
+</script>
+</body>
+</html>
